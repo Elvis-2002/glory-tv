@@ -1,10 +1,7 @@
-// Paste the SAME config your church website already uses:
-// Firebase console > Project settings > Your apps > SDK setup and configuration.
 export const firebaseConfig = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "PASTE_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_PROJECT_ID",
-  appId: "PASTE_APP_ID"
+  apiKey: "AIzaSyBBii2Bs0SBTxJ6Ysmy_5_EUtbGWDQkN68",
+  authDomain: "gccwakiso.firebaseapp.com",
+  projectId: "gccwakiso",
+  appId: "1:588553829106:web:30a805ac74f685cdb0ee6b"
 };
-// Church YouTube channel link (used for the "Watch on YouTube" fallback).
-export const CHANNEL_URL = "";
+export const CHANNEL_URL = "https://youtube.com/@gloryofchristchurch-z3b";
