@@ -3,7 +3,7 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, onSnapshot, writeBatch, setDoc }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig } from "./firebase-config.js";
+import { firebaseConfig, CHANNEL_URL } from "./firebase-config.js";
 import { youtubeId, waNumber, buildFeed, publicVideo, CATEGORIES, toMs, eatInput, formatDate } from "./logic.js";
 
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
@@ -128,8 +128,67 @@ function setStatus(b, status) {
   // Only one broadcast can be live: going live ends any other.
   if (status === "live") all.filter(x => x.status === "live" && x.id !== b.id)
     .forEach(x => changes.push({ ...x, status: "ended" }));
-  commit(changes).then(ok => { if (ok && editing?.id === b.id) reset(); });
+  return commit(changes).then(ok => { if (ok && editing?.id === b.id) reset(); });
 }
+
+// One tap: paste the link to go live, tap again to end. Title, time and category fill themselves.
+const quick = $("quick");
+const liveNow = () => all.find(b => b.status === "live" && !b.hidden);
+const eatDay = ms => eatInput(ms).slice(0, 10);
+
+function renderQuick() {
+  const live = liveNow();
+  $("quickTitle").textContent = live ? "LIVE: " + live.title : "Go live now";
+  $("quickLabel").hidden = !!live;
+  $("quickButton").textContent = live ? "End service" : "Go live";
+}
+
+function newBroadcast(videoId) {
+  const now = Date.now();
+  const [day, category] = { 0: ["Sunday Service", "Sunday Service"] }[new Date(now + 3 * 3600e3).getUTCDay()]
+    || ["Live Service", "Other"];
+  const date = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Kampala", day: "numeric", month: "short" }).format(now);
+  return { id: doc(collection(db, "gtv_broadcasts")).id, title: `${day} - ${date}`, category, startAt: now,
+    description: "", preacher: "", series: "", thumbnail: "", videoId, recordingId: "",
+    featured: false, sermon: true, hidden: false };
+}
+
+// Asks YouTube which video the channel is streaming now (public streams only).
+async function youtube(path, params) {
+  const url = `https://www.googleapis.com/youtube/v3/${path}?` + new URLSearchParams({ ...params, key: firebaseConfig.apiKey });
+  const r = await fetch(url), data = await r.json();
+  if (!r.ok) throw new Error(data.error?.message || r.status);
+  return data.items || [];
+}
+async function findLive() {
+  const handle = CHANNEL_URL.match(/@[^/?#]+/)?.[0];
+  const [channel] = await youtube("channels", { part: "id", forHandle: handle });
+  if (!channel) throw new Error("channel not found");
+  const [hit] = await youtube("search", { part: "id", channelId: channel.id, eventType: "live", type: "video" });
+  return hit?.id.videoId || "";
+}
+
+quick.onsubmit = async e => {
+  e.preventDefault();
+  const live = liveNow();
+  if (live) return setStatus(live, "ended");
+  const typed = quick.elements.link.value.trim();
+  let videoId = typed && youtubeId(typed);
+  if (typed && !videoId) return notice("Paste the link of the live video (YouTube: Share, then Copy link), not the channel link.");
+  if (!typed) {
+    notice("Looking for your live stream…");
+    $("quickButton").disabled = true;
+    try { videoId = await findLive(); }
+    catch (err) { return notice("Automatic search failed: " + err.message + ". Paste the link instead."); }
+    finally { $("quickButton").disabled = false; }
+    if (!videoId) return notice("YouTube shows no live stream yet. Wait a minute and tap again, or paste the link.");
+  }
+  // Reuse the same video, or a service already scheduled for today, so there are no duplicates.
+  const found = all.find(b => !b.hidden && b.videoId === videoId) ||
+    all.find(b => !b.hidden && b.status === "scheduled" && !b.videoId && eatDay(b.startAt) === eatDay(Date.now()));
+  setStatus(found ? { ...found, videoId } : newBroadcast(videoId), "live")
+    .then(() => { if (liveNow()) quick.reset(); });
+};
 
 const actions = {
   draft: [["Publish", "scheduled"]],
@@ -139,6 +198,7 @@ const actions = {
 };
 
 function render() {
+  renderQuick();
   const text = $("find").value.trim().toLowerCase(), showHidden = $("showHidden").checked;
   const shown = all.filter(b => (showHidden || !b.hidden) &&
     [b.title, b.preacher].join(" ").toLowerCase().includes(text)).slice(0, 50);
