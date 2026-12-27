@@ -20,7 +20,7 @@
   <div id="panel" hidden>
     <form id="quick" class="card">
       <h2 id="quickTitle">Go live now</h2>
-      <label id="quickLabel">YouTube link (leave empty to find your live stream automatically)<input name="link" inputmode="url" autocomplete="off" placeholder="https://youtube.com/live/…"></label>
+      <details id="quickLabel"><summary>Advanced (rarely needed)</summary><label>YouTube link (leave empty to find your live stream automatically)<input name="link" inputmode="url" autocomplete="off" placeholder="https://youtube.com/live/…"></label></details>
       <div class="actions"><button class="primary" id="quickButton">Go live</button></div>
     </form>
     <details class="card">
@@ -41,7 +41,9 @@
       <p class="muted">These appear on this website and app only. They are not part of the YouTube video and do not show in the YouTube or Smart TV apps.</p>
       <label>Subtitle (shows while live: verse, speaker name, song)<input name="caption" maxlength="140"></label>
       <label>Scrolling ticker (announcements)<textarea name="ticker" rows="2" maxlength="600"></textarea></label>
+      <details><summary>Advanced (rarely needed)</summary>
       <label>Logo link (https://… or icons/logo.png)<input name="logo"></label>
+      </details>
       <label>WhatsApp number for prayer requests<input name="prayer" type="tel" placeholder="07XX XXXXXX"></label>
       <label>MTN Mobile Money number for giving<input name="mtn" type="tel"></label>
       <label>Airtel Money number for giving<input name="airtel" type="tel"></label>
@@ -58,9 +60,11 @@
       <label>Preacher<input name="preacher" maxlength="80"></label>
       <label>Category<select name="category"></select></label>
       <label>Series or programme<input name="series" maxlength="80"></label>
+      <details><summary>Advanced (rarely needed)</summary>
       <label>YouTube livestream link<input name="video" inputmode="url"></label>
       <label>Recording link (only if different from the livestream)<input name="recording" inputmode="url"></label>
       <label>Thumbnail link (optional; YouTube's picture is used if empty)<input name="thumbnail" type="url" placeholder="https://…"></label>
+      </details>
       <label><input type="checkbox" name="featured" style="width:auto"> Feature this broadcast</label>
       <label><input type="checkbox" name="sermon" style="width:auto"> Include in sermon archive</label>
       <div class="actions">
