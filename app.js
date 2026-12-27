@@ -80,10 +80,11 @@ function card(b, { big = false, pick = false } = {}) {
 const CHANNEL_ID = "UCEB_oLOYMLUKUIQo2IFWYEw";
 function channelLive() {
   const box = el("div", { className: "player" });
-  box.append(el("button", { textContent: "▶", ariaLabel: "Watch live", onclick: () => box.replaceChildren(el("iframe", {
+  box.append(el("button", { className: "standby", ariaLabel: "Watch live", onclick: () => box.replaceChildren(el("iframe", {
     src: "https://www.youtube.com/embed/live_stream?autoplay=1&playsinline=1&rel=0&channel=" + CHANNEL_ID,
     title: "Glory TV live", allow: "autoplay; encrypted-media; picture-in-picture; fullscreen",
-    referrerPolicy: "strict-origin-when-cross-origin", allowFullscreen: true })) }));
+    referrerPolicy: "strict-origin-when-cross-origin", allowFullscreen: true })) },
+    el("img", { src: "icons/logo.png", alt: "" }), el("span", { textContent: "▶ Watch live" })));
   return el("article", { className: "card" }, tvFrame(box, false),
     el("h2", { textContent: "Watch live" }),
     el("p", { className: "muted", textContent: "Press play during a service. If the video says unavailable, we are not live yet or you can watch on YouTube." }),
