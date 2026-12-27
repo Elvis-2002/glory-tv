@@ -40,7 +40,9 @@ export function applyScreen(data) {
   applyActions();
   document.querySelectorAll(".tv").forEach(tv => {
     const q = s => tv.querySelector(s);
-    q(".tv-logo").src = safeLogo(screen.logo);
+    const logo = q(".tv-logo");
+    logo.onerror = () => { logo.onerror = null; logo.src = "icons/logo.png"; }; // a bad link never leaves a broken picture
+    logo.src = safeLogo(screen.logo);
     const caption = q(".tv-caption");
     caption.textContent = screen.caption || "";
     caption.hidden = tv.dataset.live !== "1" || !screen.caption;
