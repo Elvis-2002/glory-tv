@@ -8,4 +8,4 @@ export const firebaseConfig = {
   appId: "1:588553829106:web:30a805ac74f685cdb0ee6b"
 };
 // Church YouTube channel link (used for the "Watch on YouTube" fallback).
-export const CHANNEL_URL = "https://youtube.com/@gloryofchristchurch-z3b";
+export const CHANNEL_URL = "https://youtube.com/@gloryofchristchurchwakiso";
