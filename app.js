@@ -76,6 +76,22 @@ function card(b, { big = false, pick = false } = {}) {
   return c;
 }
 
+// Plays whatever the church channel is streaming, so nobody has to paste a link.
+const CHANNEL_ID = "UCEB_oLOYMLUKUIQo2IFWYEw";
+function channelLive() {
+  const box = el("div", { className: "player" });
+  box.append(el("button", { textContent: "▶", ariaLabel: "Watch live", onclick: () => box.replaceChildren(el("iframe", {
+    src: "https://www.youtube.com/embed/live_stream?autoplay=1&playsinline=1&rel=0&channel=" + CHANNEL_ID,
+    title: "Glory TV live", allow: "autoplay; encrypted-media; picture-in-picture; fullscreen",
+    referrerPolicy: "strict-origin-when-cross-origin", allowFullscreen: true })) }));
+  return el("article", { className: "card" }, tvFrame(box, false),
+    el("h2", { textContent: "Watch live" }),
+    el("p", { className: "muted", textContent: "Press play during a service. If the video says unavailable, we are not live yet or you can watch on YouTube." }),
+    liveActions(),
+    el("div", { className: "actions" }, el("a", { className: "btn", textContent: "Watch on YouTube", target: "_blank",
+      rel: "noopener", href: "https://www.youtube.com/channel/" + CHANNEL_ID + "/live" })));
+}
+
 function renderStage() {
   const b = [...feed.live, ...feed.upcoming].find(x => x.id === selected) ||
     (chosen?.id === selected ? chosen : null) || feed.live[0] ||
@@ -83,11 +99,10 @@ function renderStage() {
   const key = JSON.stringify(b || null);
   if (key === stageKey) return; // do not restart a playing video
   stageKey = key;
-  if (b) { $("stage").replaceChildren(card(b, { big: true })); return applyScreen(); }
-  $("stage").replaceChildren(el("div", { className: "card" },
-    el("h2", { textContent: "No broadcast right now" }),
-    el("p", { textContent: "Check the schedule or watch a previous service." }),
-    CHANNEL_URL ? el("a", { className: "btn", href: CHANNEL_URL, textContent: "Our YouTube channel" }) : null));
+  // No service marked live in admin: offer the channel's own live stream.
+  const onAir = !feed.live.length && !chosen ? channelLive() : null;
+  $("stage").replaceChildren(...[onAir, b ? card(b, { big: true }) : null].filter(Boolean));
+  applyScreen();
 }
 
 function fill(select, label, values) {
