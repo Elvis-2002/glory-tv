@@ -9,3 +9,4 @@ export const firebaseConfig = {
 };
 // Church YouTube channel link (used for the "Watch on YouTube" fallback).
 export const CHANNEL_URL = "https://youtube.com/@gloryofchristchurchwakiso";
+export const YOUTUBE_KEY = "AIzaSyCToLOasABwErURj04PiL2Ku7zyIkSViGc";
