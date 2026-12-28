@@ -3,7 +3,8 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, doc, getDoc, onSnapshot, writeBatch, setDoc }
   from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig, CHANNEL_URL } from "./firebase-config.js";
+import * as settings from "./firebase-config.js";
+const { firebaseConfig, CHANNEL_URL } = settings;
 import { youtubeId, waNumber, buildFeed, publicVideo, CATEGORIES, toMs, eatInput, formatDate } from "./logic.js";
 
 const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
@@ -155,7 +156,7 @@ function newBroadcast(videoId) {
 
 // Asks YouTube which video the channel is streaming now (public streams only).
 async function youtube(path, params) {
-  const url = `https://www.googleapis.com/youtube/v3/${path}?` + new URLSearchParams({ ...params, key: firebaseConfig.apiKey });
+  const url = `https://www.googleapis.com/youtube/v3/${path}?` + new URLSearchParams({ ...params, key: settings.YOUTUBE_KEY || firebaseConfig.apiKey });
   const r = await fetch(url), data = await r.json();
   if (!r.ok) throw new Error(data.error?.message || r.status);
   return data.items || [];
